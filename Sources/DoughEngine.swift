@@ -43,12 +43,20 @@ struct Recipe: Codable, Identifiable, Equatable {
     var total: Double { Double(balls) * ballWeight }
 
     var isValid: Bool {
-        guard balls > 0, ballWeight > 0, !flours.isEmpty else { return false }
-        guard (0...100).contains(starter ?? 0), (starterHydration ?? 100) >= 0, starterWater <= hydration else { return false }
+        guard balls > 0, balls <= 100_000, ballWeight.isFinite, ballWeight > 0,
+              total.isFinite, total <= 1_000_000_000, !flours.isEmpty else { return false }
+        let starterValue = starter ?? 0
+        let starterHydrationValue = starterHydration ?? 100
+        let starterActivityValue = starterActivity ?? 100
+        guard starterValue.isFinite, (0...100).contains(starterValue),
+              starterHydrationValue.isFinite, starterHydrationValue >= 0,
+              starterActivityValue.isFinite, starterActivityValue >= 0,
+              starterWater.isFinite, starterWater <= hydration else { return false }
         let percents: [Double] = [hydration, salt, oil, sugar, yeast] + flours.map(\.share)
-        guard percents.allSatisfy({ $0 >= 0 }) else { return false }
+        guard percents.allSatisfy({ $0.isFinite && $0 >= 0 }),
+              flours.allSatisfy({ $0.w == nil || $0.w!.isFinite }) else { return false }
         let shares: Double = flours.reduce(0.0) { $0 + $1.share }
-        return abs(shares - 100) < 0.001
+        return shares.isFinite && abs(shares - 100) < 0.001
     }
 
     /// Woda i mąka zawarte w zakwasie, w % całej mąki. Zakwas liczony jest jako % całej mąki.
