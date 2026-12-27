@@ -41,3 +41,15 @@ print("Zakwas OK")
 let y = Fermentation.suggestYeast(Recipe.prego, calibration: 1, room: 2, fridge: 22, temper: 3, fridgeTemp: 4, roomTemp: 23)
 check(y != nil && y! > 0.05 && y! < 0.5, "dobór drożdży: \(String(describing: y))")
 print("Dobór drożdży OK")
+
+
+var invalid = Recipe.prego
+invalid.ballWeight = .infinity
+check(!invalid.isValid, "nieskończona waga kulki odrzucona")
+invalid = Recipe.prego
+invalid.starterHydration = .infinity
+check(!invalid.isValid, "nieskończona hydratacja zakwasu odrzucona")
+invalid = Recipe.prego
+invalid.flours[0].share = .nan
+check(!invalid.isValid, "NaN w udziale mąki odrzucone")
+print("Walidacja danych OK")
