@@ -1,0 +1,21 @@
+# Xcode
+.DS_Store
+*.xcuserstate
+xcuserdata/
+DerivedData/
+.build/
+
+# Signing secrets
+*.p12
+*.mobileprovision
+.env
+.env.*
+
+# Build outputs
+*.ipa
+*.xcarchive/
+Builds/*
+!Builds/README.md
+
+# Swift Package Manager
+.swiftpm/
