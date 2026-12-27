@@ -1,34 +1,195 @@
 # PizzApp
 
-Przeglądarkowy kalkulator ciasta na pizzę w języku polskim. Aplikacja jest przygotowana jako PWA i działa offline po pierwszym załadowaniu.
+<p align="center">
+  <strong>Pizza dough, fermentation and your whole process. In one place.</strong><br>
+  Natywna aplikacja iOS + instalowalna aplikacja webowa PWA.
+</p>
 
-## Publikacja przez GitHub Pages
+<p align="center">
+  <a href="https://github.com/rekinludojad/PizzoAppka/actions/workflows/build-ios-ipa.yml"><img src="https://github.com/rekinludojad/PizzoAppka/actions/workflows/build-ios-ipa.yml/badge.svg?branch=main" alt="Build PizzApp IPA"></a>
+  <img src="https://img.shields.io/badge/iOS-17%2B-111111?logo=apple" alt="iOS 17+">
+  <img src="https://img.shields.io/badge/SwiftUI-native%20app-orange" alt="SwiftUI">
+  <img src="https://img.shields.io/badge/PWA-offline%20ready-5A8F45" alt="PWA offline ready">
+  <img src="https://img.shields.io/badge/language-Polish-white" alt="Polish">
+</p>
 
-W repozytorium otwórz **Settings → Pages**. W sekcji **Build and deployment** wybierz **Deploy from a branch**, wskaż gałąź **main** i katalog **/(root)**, a potem kliknij **Save**. Po zakończeniu publikacji GitHub pokaże adres strony w tej samej sekcji. Otwórz go w Safari, aby sprawdzić aplikację; HTTPS uruchomi manifest PWA i pamięć offline.
+PizzApp to narzędzie do planowania receptur, prowadzenia ciasta i kontrolowania fermentacji. Powstało z myślą o realnej pracy z ciastem: od gramatury składników, przez dobór mąki i zaczynu, aż po zapis kolejnych etapów, temperatur i czasu.
 
-## Instalacja na iPhonie
+Projekt zawiera **dwie wersje aplikacji**:
+- **Natywna aplikacja iOS** napisana w SwiftUI. To główna wersja projektu, z dziennikiem fermentacji, alarmami, Live Activity i widżetem.
+- **PWA** uruchamiana w Safari i możliwa do dodania do ekranu początkowego. Działa lokalnie w przeglądarce i może pracować offline po pierwszym załadowaniu.
 
-Opublikuj repozytorium pod adresem HTTPS (na przykład przez GitHub Pages), otwórz stronę w Safari, stuknij **Udostępnij → Dodaj do ekranu początkowego**, włącz **Otwórz jako aplikację internetową** i potwierdź. Po dodaniu PizzApp uruchamia się jako aplikacja bez paska przeglądarki. Service worker i cache offline działają na HTTPS lub `localhost`; samo otwarcie pliku `index.html` nie aktywuje funkcji PWA.
+---
 
-## Co jest w środku
+## Spis treści
 
-- Receptury startowe dla neapolitany, rzymskiej tondy, pizzy z blachy, alla pala i stylu sycylijskiego.
-- Przelicznik gramatur dla liczby porcji, hydracji, soli, oliwy, cukru i zaczynu.
-- Pola procentów i temperatur akceptują polski przecinek dziesiętny (np. `0,65`) oraz kropkę.
-- Liczba kulek może wynosić do 500, a gramatura jednej kulki od 1 do 2000 g.
-- Świeże i suszone drożdże, aktywny zakwas o hydracji 100% oraz Molino Grassi Lievito Madre.
-- Widoczny wybór czterech rodzajów zaczynu; po wybraniu Molino Grassi ustawia się punkt startowy 0,65%, który można swobodnie zmienić.
-- Przy wyborze Molino Grassi dawka startowa wynosi 0,65% dla długiego chłodzenia 48 h (punkt z praktyki użytkownika); procent można swobodnie zmienić. Karta produktu producenta podaje 4% jako własne zalecenie.
-- Ocena hydracji i czasu z karty konkretnej mąki, temperatury blatu i lodówki oraz dawki zaczynu.
-- Oś czasu i własny przebieg fermentacji: wpisz godzinę wyrobienia, minuty odpoczynku masy, godziny kulek na blacie przed lodówką, planowany chłód i dogrzewanie. Kalkulator wyliczy godziny kulkowania i chłodzenia oraz porówna plan z przewidywanym oknem szczytu.
-- Podaje łączny czas kulek poza lodówką, rozbity na leżakowanie przed chłodzeniem i ogrzanie przed pieczeniem, oraz czas w lodówce.
-- Dla zakwasu 100% kalkulator odlicza jego wodę i mąkę.
-- Dawka świeżych drożdży jest porównana z szerokim zakresem AVPN w g/l wody; suche są przeliczane orientacyjnie 1:3 do świeżych.
-- Wykres pokazuje etapy procesu na osi czasu i orientacyjne okno użycia wyliczone z rodzaju mąki, temperatury oraz dawki zaczynu.
-- Wykres zaznacza też szacowane narastanie ryzyka przefermentowania po oknie użycia, z osobną strefą na osi czasu.
-- Mieszanka mąk liczona osobno; mąki bezglutenowe nie są oferowane jako samodzielna baza do ciasta pszennego.
-- Atlas mąk, filtry, instrukcja pracy z ciastem oraz podpowiedzi przy typowych problemach; wśród kart mąk są Caputo Pizzeria / Blue, Saccorosso, Doppio Zero, A Metro, Aria i Nuvola Super.
-- Automatyczny zapis ustawień w pamięci lokalnej przeglądarki.
-- Instalowalna PWA z ikoną i pamięcią offline oraz układem dostosowanym do iPhone'a.
+- [Najważniejsze możliwości](#najważniejsze-możliwości)
+- [Natywna aplikacja iOS](#natywna-aplikacja-ios)
+- [Jak działa model fermentacji](#jak-działa-model-fermentacji)
+- [PWA i GitHub Pages](#pwa-i-github-pages)
+- [Budowanie IPA](#budowanie-ipa)
+- [Struktura projektu](#struktura-projektu)
+- [Prywatność i przechowywanie danych](#prywatność-i-przechowywanie-danych)
+- [Ważna uwaga o prognozach](#ważna-uwaga-o-prognozach)
 
-Wartości W i okna czasu są przypisane do konkretnych produktów, gdy podaje je młyn. Przy znanym W bez czasu producenta kalkulator przyjmuje jawnie oznaczony punkt startowy; nie wyprowadza W z samego białka. Hydratacja i dawka zaczynu korygują tempo, a temperatura zmienia je wyraźniej. Okno użycia pozostaje szacunkiem — zwłaszcza przy zakwasie oraz mieszankach. Ostatecznie decydują specyfikacja z opakowania i obserwacja ciasta.
+## Najważniejsze możliwości
+
+### Receptury i kalkulator ciasta
+- Przeliczanie składników na podstawie liczby porcji i gramatury kulki.
+- Regulacja hydracji, soli, oliwy, cukru i ilości zaczynu.
+- Gotowe punkty startowe dla różnych stylów: neapolitańskiego, rzymskiego, teglia, alla pala, sfincione i sycylijskiego.
+- Obsługa mieszanek mąk i automatyczne przeliczanie udziałów.
+- Obsługa drożdży świeżych, instant, aktywnego zakwasu 100% hydracji oraz Molino Grassi Lievito Madre.
+- Przy zakwasie 100% hydracji kalkulator uwzględnia wodę i mąkę wniesione przez zaczyn.
+
+### Mąki i wiedza
+- Atlas mąk z informacjami o typie, młynie, kraju, sile i zastosowaniu.
+- Karty mąk, filtry oraz praktyczne wskazówki doboru.
+- Sekcja wiedzy o pracy z ciastem i rozwiązywaniu typowych problemów.
+
+### Prowadzenie fermentacji
+- Dziennik rzeczywistych etapów: wyrabianie, odpoczynek, kulkowanie, chłodzenie i ogrzewanie przed wypiekiem.
+- Zapisywanie temperatur i czasu dla kolejnych etapów.
+- Edycja zapisanych zdarzeń oraz podgląd całego przebiegu partii.
+- Wykres fermentacji z rozróżnieniem zapisanych pomiarów i prognozy.
+- Planowanie kolejnych etapów i porównanie planu z szacowanym oknem użycia ciasta.
+- Historia partii i archiwizacja zakończonych nastawów.
+
+### Alarmy i praca na iPhonie
+- Timery oraz przypomnienia o zaplanowanych etapach.
+- Integracja z systemowymi alarmami AlarmKit, jeśli urządzenie i uprawnienia na to pozwalają.
+- Live Activity na ekranie blokady i obsługa Dynamic Island.
+- Widżet procesu fermentacji.
+- Interfejs zaprojektowany pod iPhone'a, z obsługą ograniczania animacji i ustawień dostępności.
+
+---
+
+## Natywna aplikacja iOS
+
+Główna aplikacja jest napisana w **SwiftUI** i ma minimalną wersję **iOS 17.0**.
+
+| Element | Informacje |
+| --- | --- |
+| Nazwa aplikacji | PizzApp |
+| Bundle ID | `com.rekinludojad.pizzapp` |
+| Język | Swift |
+| Interfejs | SwiftUI |
+| Live Activity / widżet | WidgetKit + ActivityKit |
+| Alarmy | AlarmKit oraz lokalne powiadomienia |
+| Dane | Lokalny zapis na urządzeniu |
+| Minimalny system | iOS 17.0 |
+
+Aplikacja nie wymaga logowania ani serwera do codziennej pracy. Receptura, aktywny proces i archiwum są przechowywane lokalnie. W ustawieniach można wyeksportować kopię danych do pliku JSON i później ją przywrócić.
+
+## Jak działa model fermentacji
+
+PizzApp nie opiera całej fermentacji na sztywnej regule typu „szczyt po 48 godzinach”. Model analizuje przebieg partii i dostępne dane, w tym:
+- zapisane czasy i temperatury kolejnych etapów,
+- temperaturę ciasta i otoczenia,
+- rodzaj oraz dawkę zaczynu,
+- hydrację i sól,
+- właściwości wybranej mąki oraz tolerancję dłuższego prowadzenia.
+
+Tempo fermentacji jest szacowane w kolejnych odcinkach czasu, z uwzględnieniem zmian temperatury. Przyszłe odcinki są prognozą opartą na aktualnym planie, a nie pomiarem. Wykres ma pomagać podejmować decyzje i obserwować trend, nie zastępować oceny ciasta.
+
+## PWA i GitHub Pages
+
+W katalogu głównym znajduje się wersja webowa. Można ją opublikować bezpośrednio przez GitHub Pages.
+
+### Publikacja
+1. Otwórz **Settings → Pages** w repozytorium.
+2. W sekcji **Build and deployment** wybierz **Deploy from a branch**.
+3. Ustaw gałąź `main` i katalog `/(root)`.
+4. Kliknij **Save** i poczekaj na publikację.
+5. Adres aplikacji pojawi się w sekcji Pages.
+
+### Instalacja na iPhonie
+1. Otwórz opublikowaną stronę w Safari.
+2. Wybierz **Udostępnij → Dodaj do ekranu początkowego**.
+3. Jeśli pojawi się taka opcja, włącz **Otwórz jako aplikację internetową**.
+4. Potwierdź dodanie.
+
+PWA korzysta z manifestu i service workera. Funkcje instalacji oraz cache offline wymagają HTTPS albo środowiska `localhost`. Dane wersji webowej są przechowywane lokalnie w przeglądarce i nie synchronizują się automatycznie z natywną aplikacją iOS.
+
+---
+
+## Budowanie IPA
+
+Repozytorium ma workflow GitHub Actions, który buduje natywną aplikację na macOS. Nie trzeba mieć własnego Maca, aby uruchomić build w GitHub Actions.
+
+### Automatyczne budowanie
+1. Otwórz kartę **Actions** w repozytorium.
+2. Wybierz workflow **Build PizzApp IPA**.
+3. Możesz uruchomić go ręcznie przez **Run workflow**. Zmiany w katalogu `ios-app/` na gałęzi `main` również uruchamiają build.
+4. Po zakończeniu otwórz konkretny run i pobierz artefakt **PizzApp-unsigned-IPA**.
+
+[Otwórz workflow Build PizzApp IPA](https://github.com/rekinludojad/PizzoAppka/actions/workflows/build-ios-ipa.yml)
+
+### Instalacja przez Signulous
+Workflow tworzy **niepodpisany plik IPA**. To artefakt do dalszego podpisania, a nie gotowa aplikacja do bezpośredniej instalacji.
+
+1. Pobierz `PizzApp-unsigned.ipa` na iPhone'a.
+2. Zaimportuj plik do Signulous.
+3. Podpisz aplikację zgodnie ze swoim kontem i metodą instalacji.
+4. Zainstaluj podpisaną wersję na urządzeniu.
+
+### Budowanie lokalne na Macu
+Wymagane: Xcode 26 lub nowszy oraz XcodeGen.
+
+```bash
+brew install xcodegen
+cd ios-app
+zsh build-ipa.sh
+```
+
+Wynikowy plik pojawi się w:
+
+```text
+ios-app/build/PizzApp-unsigned.ipa
+```
+
+---
+
+## Struktura projektu
+
+```text
+.
+├── .github/
+│   └── workflows/
+│       └── build-ios-ipa.yml   # automatyczny build IPA
+├── icons/                      # ikony PWA
+├── ios-app/
+│   ├── ActivityWidget/         # Live Activity
+│   ├── Assets.xcassets/        # grafiki i App Icon
+│   ├── Sources/                # kod aplikacji SwiftUI
+│   ├── Tests/                  # testy jednostkowe
+│   ├── UITests/                # testy interfejsu
+│   ├── WidgetExtension/        # rozszerzenie WidgetKit
+│   ├── project.yml             # konfiguracja XcodeGen
+│   └── build-ipa.sh            # skrypt budowania IPA
+├── app.js                      # logika PWA
+├── index.html                  # punkt wejścia PWA
+├── manifest.webmanifest        # konfiguracja instalacji PWA
+├── styles.css                  # style PWA
+└── sw.js                       # service worker i cache offline
+```
+
+## Prywatność i przechowywanie danych
+
+- Natywna aplikacja nie wymaga konta, backendu ani połączenia z internetem do podstawowej pracy.
+- Receptury, pomiary, aktywna partia i archiwum pozostają na urządzeniu.
+- Kopię danych można wyeksportować i przywrócić z pliku JSON.
+- Dane natywnej aplikacji i dane PWA są oddzielne. Nie ma obecnie automatycznej synchronizacji między nimi.
+
+## Ważna uwaga o prognozach
+
+Czas fermentacji zależy od mąki, temperatury, zaczynu, dawki, hydracji, sposobu prowadzenia i kondycji ciasta. Wartości W oraz zalecenia producentów są przypisywane do konkretnych produktów, jeśli są dostępne. Gdy brakuje danych producenta, kalkulator może używać jawnie oznaczonego punktu startowego.
+
+Prognoza szczytu i okna użycia jest **estymacją**, nie gwarancją. Zawsze porównuj ją z rzeczywistym wzrostem objętości, strukturą, zapachem i napięciem ciasta.
+
+---
+
+<p align="center">
+  <strong>PizzApp</strong><br>
+  Mieszaj. Obserwuj. Prowadź ciasto świadomie.
+</p>
