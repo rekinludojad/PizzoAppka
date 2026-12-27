@@ -82,6 +82,10 @@ struct DiaryView: View {
         return "\(abs(hours).formatted(.number.precision(.fractionLength(1)))) h \(hours < 0 ? "wcześniej" : "później")"
     }
 
+    private func csvField(_ value: String) -> String {
+        "\"" + value.replacingOccurrences(of: "\"", with: "\"\"").replacingOccurrences(of: "\r\n", with: " ").replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "\r", with: " ") + "\""
+    }
+
     private func exportCSV() {
         var rows = ["receptura;kulki;waga g;hydratacja;sól;drożdże;rodzaj;zakwas;temp. ciasta;etapy;prognoza szczytu;faktyczny szczyt;piec;sekundy;ocena;notatki"]
         for b in batches.batches {
@@ -91,7 +95,7 @@ struct DiaryView: View {
                 r.yeast.formatted(), r.yeastType, (r.starter ?? 0).formatted(), b.doughTemp.formatted(), stages,
                 b.predictedPeak?.formatted() ?? "", b.realPeak?.formatted() ?? "",
                 b.bake?.ovenTemp.formatted() ?? "", b.bake.map { "\($0.seconds)" } ?? "", b.bake.map { "\($0.rating)" } ?? "", b.notes]
-            rows.append(fields.map { $0.replacingOccurrences(of: ";", with: ",").replacingOccurrences(of: "\n", with: " ") }.joined(separator: ";"))
+            rows.append(fields.map { csvField($0) }.joined(separator: ";"))
         }
         let url = URL.temporaryDirectory.appending(path: "PizzApp-fermentacje.csv")
         // znacznik BOM, żeby arkusz poprawnie odczytał polskie znaki
