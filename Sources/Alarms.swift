@@ -20,7 +20,10 @@ struct BatchAlarmData: AlarmMetadata {}
         guard scheduled[batch.id] != date else { return }
         scheduled[batch.id] = date
         do {
-            guard try await AlarmManager.shared.requestAuthorization() == .authorized else { return }
+            guard try await AlarmManager.shared.requestAuthorization() == .authorized else {
+                scheduled[batch.id] = nil
+                return
+            }
             try? AlarmManager.shared.cancel(id: batch.id)
             guard scheduled[batch.id] == date else { return }
             let alert = AlarmPresentation.Alert(title: title, stopButton: AlarmButton(text: "Stop", textColor: .white, systemImageName: "stop.fill"))
