@@ -54,7 +54,7 @@ struct Recipe: Codable, Identifiable, Equatable {
               starterWater.isFinite, starterWater <= hydration else { return false }
         let percents: [Double] = [hydration, salt, oil, sugar, yeast] + flours.map(\.share)
         guard percents.allSatisfy({ $0.isFinite && $0 >= 0 }),
-              flours.allSatisfy({ $0.w == nil || $0.w!.isFinite }) else { return false }
+              flours.allSatisfy({ flour in guard let w = flour.w else { return true }; return w.isFinite }) else { return false }
         let shares: Double = flours.reduce(0.0) { $0 + $1.share }
         return shares.isFinite && abs(shares - 100) < 0.001
     }
