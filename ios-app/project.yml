@@ -1,0 +1,78 @@
+name: PizzApp
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    GENERATE_INFOPLIST_FILE: "YES"
+    INFOPLIST_KEY_CFBundleDisplayName: "PizzApp"
+    INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+    INFOPLIST_KEY_UIUserInterfaceStyle: "Dark"
+    INFOPLIST_KEY_NSSupportsLiveActivities: "YES"
+    INFOPLIST_KEY_NSAlarmKitUsageDescription: "PizzApp używa alarmów do przypominania o etapach fermentacji i timerach, które samodzielnie uruchamiasz."
+    ASSETCATALOG_COMPILER_APPICON_NAME: "AppIcon"
+targets:
+  PizzApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Assets.xcassets
+        buildPhase: resources
+    dependencies:
+      - target: PizzAppWidget
+        embed: true
+    scheme:
+      testTargets:
+        - PizzAppTests
+        - PizzAppUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.rekinludojad.pizzapp"
+        PRODUCT_NAME: "PizzApp"
+        SWIFT_VERSION: "5.0"
+        INFOPLIST_KEY_CFBundleName: "PizzApp"
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.food-and-drink"
+  PizzAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: PizzApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.rekinludojad.pizzapp.tests"
+        GENERATE_INFOPLIST_FILE: "YES"
+  PizzAppWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ActivityWidget
+      - path: Sources/PizzAppLiveActivity.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.rekinludojad.pizzapp.widget"
+        PRODUCT_NAME: "PizzAppWidget"
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: "com.apple.widgetkit-extension"
+        SKIP_INSTALL: "YES"
+  PizzAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: PizzApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.rekinludojad.pizzapp.uitests"
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_TARGET_NAME: "PizzApp"
