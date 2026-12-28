@@ -63,7 +63,7 @@ struct PizzAppActivityWidget: Widget {
             let stage = context.state.stageID ?? "mix"
             let showsTimer = context.state.showsTimer ?? true
 
-            DynamicIsland {
+            return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     StageArtwork(stage: stage)
                         .frame(width: 54, height: 50)
